@@ -1,0 +1,344 @@
+-- =============================================
+-- TUBERS93 ULTIMATE HACKER SCRIPT v1.0
+-- Inspired by the legendary Roblox hacker Tubers93
+-- Features: Wall Hacks (ESP) + Jerk Off Tool (troll animation)
+-- Works on most executors (Solara, Fluxus, Wave, etc.)
+-- Paste into executor and execute. Use at your own risk.
+-- =============================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local Camera = workspace.CurrentCamera
+
+-- ============== GUI SETUP (Tubers93 hacker style) ==============
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Tubers93Menu"
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+ScreenGui.ResetOnSpawn = false
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 420, 0, 380)
+MainFrame.Position = UDim2.new(0.5, -210, 0.5, -190)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+MainFrame.BorderSizePixel = 0
+MainFrame.Parent = ScreenGui
+
+-- Hacker glow effect
+local Glow = Instance.new("UIStroke")
+Glow.Color = Color3.fromRGB(0, 255, 100)
+Glow.Thickness = 3
+Glow.Transparency = 0.4
+Glow.Parent = MainFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 50)
+Title.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Title.Text = "TUBERS93 HACKER MENU"
+Title.TextColor3 = Color3.fromRGB(0, 255, 100)
+Title.TextScaled = true
+Title.Font = Enum.Font.Arcade
+Title.Parent = MainFrame
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Size = UDim2.new(1, 0, 0, 20)
+Subtitle.Position = UDim2.new(0, 0, 0, 50)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "this server is being hacked by tubers93... + jerk off tool"
+Subtitle.TextColor3 = Color3.fromRGB(255, 50, 50)
+Subtitle.TextScaled = true
+Subtitle.Font = Enum.Font.Code
+Subtitle.Parent = MainFrame
+
+-- Close button
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -35, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextScaled = true
+CloseBtn.Parent = MainFrame
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- Tab buttons
+local WallHackBtn = Instance.new("TextButton")
+WallHackBtn.Size = UDim2.new(0.45, 0, 0, 50)
+WallHackBtn.Position = UDim2.new(0.05, 0, 0, 90)
+WallHackBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+WallHackBtn.Text = "Wall Hacks (ESP) - OFF"
+WallHackBtn.TextColor3 = Color3.fromRGB(0, 255, 100)
+WallHackBtn.Font = Enum.Font.Gotham
+WallHackBtn.TextScaled = true
+WallHackBtn.Parent = MainFrame
+
+local JerkBtn = Instance.new("TextButton")
+JerkBtn.Size = UDim2.new(0.45, 0, 0, 50)
+JerkBtn.Position = UDim2.new(0.5, 0, 0, 90)
+JerkBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+JerkBtn.Text = "JERK OFF TOOL - OFF"
+JerkBtn.TextColor3 = Color3.fromRGB(255, 100, 100)
+JerkBtn.Font = Enum.Font.Gotham
+JerkBtn.TextScaled = true
+JerkBtn.Parent = MainFrame
+
+-- Status labels
+local Status = Instance.new("TextLabel")
+Status.Size = UDim2.new(0.9, 0, 0, 30)
+Status.Position = UDim2.new(0.05, 0, 1, -40)
+Status.BackgroundTransparency = 1
+Status.Text = "Tubers93 mode activated 🔥"
+Status.TextColor3 = Color3.fromRGB(0, 255, 100)
+Status.TextScaled = true
+Status.Font = Enum.Font.Code
+Status.Parent = MainFrame
+
+-- ============== WALL HACKS (ESP) ==============
+local ESPEnabled = false
+local ESPConnections = {}
+local Drawings = {}
+
+local function CreateESP(plr)
+    if plr == LocalPlayer then return end
+    
+    local Box = Drawing.new("Square")
+    Box.Thickness = 2
+    Box.Color = Color3.fromRGB(0, 255, 100)
+    Box.Filled = false
+    Box.Transparency = 1
+    
+    local Name = Drawing.new("Text")
+    Name.Size = 18
+    Name.Color = Color3.fromRGB(255, 255, 255)
+    Name.Center = true
+    Name.Outline = true
+    Name.OutlineColor = Color3.fromRGB(0, 0, 0)
+    
+    local HealthBar = Drawing.new("Square")
+    HealthBar.Thickness = 2
+    HealthBar.Color = Color3.fromRGB(0, 255, 0)
+    HealthBar.Filled = true
+    
+    Drawings[plr] = {Box = Box, Name = Name, HealthBar = HealthBar}
+    
+    local conn = RunService.RenderStepped:Connect(function()
+        if not ESPEnabled or not plr.Character or not plr.Character:FindFirstChild("HumanoidRootPart") then
+            return
+        end
+        
+        local root = plr.Character.HumanoidRootPart
+        local humanoid = plr.Character:FindFirstChild("Humanoid")
+        if not humanoid then return end
+        
+        local head = plr.Character:FindFirstChild("Head")
+        local screenPos, onScreen = Camera:WorldToViewportPoint(root.Position)
+        
+        if onScreen then
+            local size = (Camera:WorldToViewportPoint(root.Position - Vector3.new(0, 3, 0)).Y - 
+                         Camera:WorldToViewportPoint(root.Position + Vector3.new(0, 3, 0)).Y) / 2
+            
+            Box.Size = Vector2.new(size * 1.8, size * 3.5)
+            Box.Position = Vector2.new(screenPos.X - Box.Size.X / 2, screenPos.Y - Box.Size.Y / 2)
+            Box.Visible = true
+            
+            Name.Text = plr.Name .. " [" .. math.floor(humanoid.Health) .. "]"
+            Name.Position = Vector2.new(screenPos.X, screenPos.Y - Box.Size.Y / 2 - 20)
+            Name.Visible = true
+            
+            -- Health bar
+            local healthPercent = humanoid.Health / humanoid.MaxHealth
+            HealthBar.Size = Vector2.new(4, size * 3.5 * healthPercent)
+            HealthBar.Position = Vector2.new(Box.Position.X - 8, Box.Position.Y + Box.Size.Y * (1 - healthPercent))
+            HealthBar.Visible = true
+        else
+            Box.Visible = false
+            Name.Visible = false
+            HealthBar.Visible = false
+        end
+    end)
+    
+    ESPConnections[plr] = conn
+end
+
+local function ToggleWallHacks()
+    ESPEnabled = not ESPEnabled
+    WallHackBtn.Text = "Wall Hacks (ESP) - " .. (ESPEnabled and "ON" or "OFF")
+    
+    if ESPEnabled then
+        for _, plr in ipairs(Players:GetPlayers()) do
+            CreateESP(plr)
+        end
+    else
+        for _, conn in pairs(ESPConnections) do
+            conn:Disconnect()
+        end
+        for _, draw in pairs(Drawings) do
+            draw.Box:Remove()
+            draw.Name:Remove()
+            draw.HealthBar:Remove()
+        end
+        ESPConnections = {}
+        Drawings = {}
+    end
+end
+
+WallHackBtn.MouseButton1Click:Connect(ToggleWallHacks)
+
+-- Auto add new players
+Players.PlayerAdded:Connect(function(plr)
+    if ESPEnabled then
+        CreateESP(plr)
+    end
+end)
+
+-- ============== JERK OFF TOOL ==============
+local JerkEnabled = false
+local JerkConnection = nil
+
+local function StartJerkOff()
+    if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("Humanoid") then return end
+    
+    local char = LocalPlayer.Character
+    local humanoid = char.Humanoid
+    local rightArm = char:FindFirstChild("Right Arm") or char:FindFirstChild("RightUpperArm")
+    local leftArm = char:FindFirstChild("Left Arm") or char:FindFirstChild("LeftUpperArm")
+    
+    if not rightArm then return end
+    
+    JerkEnabled = true
+    JerkBtn.Text = "JERK OFF TOOL - ON 🔥"
+    
+    -- Procedural jerk animation (no animation ID needed - pure troll)
+    JerkConnection = RunService.RenderStepped:Connect(function(dt)
+        if not JerkEnabled or not char or not rightArm then
+            return
+        end
+        
+        -- Classic jerk motion on right arm
+        local time = tick() * 12
+        local angle = math.sin(time) * 35 + 10
+        
+        -- Right arm goes up and down fast
+        rightArm.CFrame = rightArm.CFrame * CFrame.Angles(math.rad(angle), 0, 0)
+        
+        -- Left arm does opposite for balance
+        if leftArm then
+            leftArm.CFrame = leftArm.CFrame * CFrame.Angles(math.rad(-angle * 0.6), 0, 0)
+        end
+        
+        -- Extra body shake for realism
+        char.HumanoidRootPart.CFrame = char.HumanoidRootPart.CFrame * CFrame.Angles(0, 0, math.rad(math.sin(time * 2) * 1.5))
+        
+        -- Random moaning text above head (troll)
+        if math.random(1, 8) == 1 then
+            local head = char:FindFirstChild("Head")
+            if head then
+                local billboard = Instance.new("BillboardGui")
+                billboard.Adornee = head
+                billboard.Size = UDim2.new(0, 200, 0, 50)
+                billboard.StudsOffset = Vector3.new(0, 3, 0)
+                billboard.AlwaysOnTop = true
+                
+                local txt = Instance.new("TextLabel")
+                txt.Size = UDim2.new(1, 0, 1, 0)
+                txt.BackgroundTransparency = 1
+                txt.Text = "ahh~ tubers93..."
+                txt.TextColor3 = Color3.fromRGB(255, 100, 200)
+                txt.TextScaled = true
+                txt.Font = Enum.Font.Arcade
+                txt.Parent = billboard
+                
+                billboard.Parent = char
+                TweenService:Create(billboard, TweenInfo.new(1.2), {StudsOffset = Vector3.new(0, 6, 0)}):Play()
+                game:GetService("Debris"):AddItem(billboard, 1.5)
+            end
+        end
+    end)
+end
+
+local function StopJerkOff()
+    JerkEnabled = false
+    JerkBtn.Text = "JERK OFF TOOL - OFF"
+    if JerkConnection then
+        JerkConnection:Disconnect()
+        JerkConnection = nil
+    end
+    -- Reset arm positions
+    if LocalPlayer.Character then
+        local char = LocalPlayer.Character
+        if char:FindFirstChild("Humanoid") then
+            char.Humanoid:ChangeState(Enum.HumanoidStateType.Running)
+        end
+    end
+end
+
+JerkBtn.MouseButton1Click:Connect(function()
+    if JerkEnabled then
+        StopJerkOff()
+    else
+        StartJerkOff()
+    end
+end)
+
+-- ============== BONUS TUBERS93 TROLL ==============
+local function Tubers93Message()
+    local chatService = game:GetService("TextChatService")
+    if chatService.ChatVersion == Enum.ChatVersion.TextChatService then
+        -- Modern chat
+        local channel = chatService.TextChannels.RBXGeneral
+        if channel then
+            channel:SendAsync("this server is being hacked by tubers93 HAHA~~~!")
+        end
+    else
+        -- Legacy
+        LocalPlayer:Chat("this server is being hacked by tubers93 HAHA~~~!")
+    end
+end
+
+-- Double click title for instant tubers93 message
+Title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        Tubers93Message()
+    end
+end)
+
+-- ============== FINAL TOUCHES ==============
+print("✅ Tubers93 Hacker Script loaded!")
+print("Wall Hacks + Jerk Off Tool ready")
+print("Made for the real ones who remember MeepCity chaos 🔥")
+
+-- Drag the GUI
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- Auto clean up on leave
+LocalPlayer.CharacterRemoving:Connect(function()
+    if JerkEnabled then StopJerkOff() end
+end)
